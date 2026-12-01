@@ -1,5 +1,6 @@
 import { Router } from "express";
 import Anthropic from "@anthropic-ai/sdk";
+import { MuseError, museChat, museEnabled } from "../muse.js";
 
 export const aiRouter = Router();
 
@@ -21,6 +22,27 @@ aiRouter.post("/chat", async (req, res) => {
   const { messages, context } = req.body ?? {};
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: "messages array required" });
+  }
+  if (museEnabled()) {
+    // MUSE is the agent whenever MUSE_API_KEY is configured.
+    try {
+      const contextMsg = context
+        ? [{ role: "user" as const, content: `Current terminal context (JSON):
+${JSON.stringify(context)}` }]
+        : [];
+      const clean = messages
+        .filter((m: unknown): m is { role: "user" | "assistant"; content: string } =>
+          !!m && typeof m === "object" &&
+          ((m as { role?: unknown }).role === "user" || (m as { role?: unknown }).role === "assistant") &&
+          typeof (m as { content?: unknown }).content === "string")
+        .map((m: { role: "user" | "assistant"; content: string }) => ({ role: m.role, content: m.content }));
+      if (clean.length === 0) return res.status(400).json({ error: "messages array required" });
+      const text = await museChat([{ role: "system", content: SYSTEM }, ...contextMsg, ...clean]);
+      return res.json({ text, agent: "muse" });
+    } catch (err) {
+      if (err instanceof MuseError) return res.status(err.status).json({ error: err.message });
+      return res.status(502).json({ error: "MUSE agent error" });
+    }
   }
   try {
     const contextBlock = context

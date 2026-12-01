@@ -140,6 +140,17 @@ Two optional knobs for the assistant, both standard for the Anthropic SDK:
 - `ANTHROPIC_BASE_URL` — point the assistant at an Anthropic-compatible endpoint (a self-hosted gateway, an EU-hosted relay, etc.) instead of api.anthropic.com.
 - `ANTHROPIC_MODEL` — override the model sent in requests (default: `claude-opus-4-8`). Required when the endpoint behind `ANTHROPIC_BASE_URL` serves models under different ids.
 
+#### MUSE agent (Meta)
+
+Set `MUSE_API_KEY` and the AI widget uses Meta's MUSE model as its agent instead of Claude. Any OpenAI-compatible `/chat/completions` endpoint works:
+
+- `MUSE_API_KEY` — required; your provider key (kept server-side, never sent to the browser).
+- `MUSE_BASE_URL` — default `https://api.meta.ai/v1` (Meta Model API). E.g. `https://openrouter.ai/api/v1` or `https://integrate.api.nvidia.com/v1`.
+- `MUSE_MODEL` — default `muse-spark-1.1`. Use the id your provider lists (e.g. `meta/muse-spark-1.3` on OpenRouter).
+- `MUSE_TIMEOUT_MS` — default `60000`.
+
+`GET /api/status` reports `aiAgent: "muse"` when it is active. Unset `MUSE_API_KEY` to go back to Claude.
+
 ### Security defaults
 
 - The API binds to `127.0.0.1` and only accepts browser requests from `http://localhost:3000` by default — nothing else on your network can reach it out of the box.
