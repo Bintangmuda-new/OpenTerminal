@@ -10,6 +10,10 @@ services:
       - "127.0.0.1:4000:4000"
     environment:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      # MUSE agent (Meta) via any OpenAI-compatible endpoint; takes over the AI widget when set.
+      - MUSE_API_KEY=${MUSE_API_KEY:-}
+      - MUSE_BASE_URL=${MUSE_BASE_URL:-}
+      - MUSE_MODEL=${MUSE_MODEL:-}
       - API_KEY=${API_KEY:-}
       - API_HOST=0.0.0.0 # safe: still only published to 127.0.0.1 above
       - WEB_ORIGIN=${WEB_ORIGIN:-http://localhost:3000}
